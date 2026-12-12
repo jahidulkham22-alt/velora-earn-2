@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELORA EARN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#080808;color:white;padding:18px;padding-bottom:100px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{color:#eac66e;font-size:22px;font-weight:bold}
+.profile{background:linear-gradient(135deg,#ffe69a,#b8862b);color:#111;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;font-weight:bold}
+.welcome{color:#aaa;margin-bottom:15px;font-size:14px}
+.card{background:linear-gradient(135deg,#30240e,#111);border:1px solid #bd963f;border-radius:20px;padding:22px;margin-bottom:18px}
+.card p{color:#c6b58e;font-size:13px}
+.balance{font-size:34px;color:#f4d27d;font-weight:bold;margin:12px 0}
+.stats,.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.stat,.item{background:#151515;border:1px solid #3b301e;border-radius:15px;padding:17px 12px}
+.stat p,.item p{color:#999;font-size:12px}
+.stat h3{color:#eac66e;margin-top:8px}
+h2{font-size:18px;color:#eac66e;margin:22px 0 14px}
+.item{text-align:center;cursor:pointer;min-height:105px}
+.item:active{transform:scale(.97)}
+.item .emoji{font-size:26px;margin-bottom:10px}
+.item h3{font-size:14px;color:#eac66e}
+.page{display:none;background:#151515;border:1px solid #49391e;border-radius:17px;padding:18px;margin-top:18px}
+.page.active{display:block}
+.page p{font-size:13px;color:#bbb;line-height:1.8;margin:8px 0}
+input,select{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #574526;background:#090909;color:white}
+button{cursor:pointer}
+.gold{width:100%;padding:14px;border:0;border-radius:11px;background:linear-gradient(135deg,#f5d987,#b8862b);color:#111;font-weight:bold;margin-top:10px}
+.darkbtn{width:100%;padding:13px;border:1px solid #b9903e;border-radius:10px;background:#171717;color:#eac66e;margin-top:10px}
+.notice{color:#eac66e!important;font-size:12px!important}
+.history{background:#222;padding:12px;border-radius:10px;margin-top:9px;color:#bbb;font-size:13px}
+.bottom{position:fixed;bottom:0;left:0;width:100%;background:#111;border-top:1px solid #49391e;display:flex;justify-content:space-around;padding:13px 3px}
+.bottom button{background:none;border:0;color:#aaa;font-size:12px}
+.bottom span{display:block;font-size:20px;margin-bottom:4px}
+.bottom button.active{color:#eac66e}
+.admin-entry{margin-top:35px;text-align:center}
+.admin-entry button{background:transparent;border:0;color:#555;padding:12px;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center;padding:20px}
+.modalbox{width:100%;max-width:360px;background:#171717;border:1px solid #bd963f;border-radius:18px;padding:22px}
+.modalbox h2{margin-top:0}
+.close{background:#333;color:white;border:0;padding:12px;border-radius:10px;width:100%;margin-top:8px}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+ <div class="brand">✦ VELORA EARN</div>
+ <div class="profile" id="profileLetter">V</div>
+</header>
+
+<p class="welcome" id="welcomeText">স্বাগতম VELORA EARN-এ!</p>
+
+<div class="card">
+ <p>আপনার মোট ব্যালেন্স</p>
+ <div class="balance">৳ <span id="balance">0.00</span></div>
+ <p>VELORA EARN WALLET</p>
+</div>
+
+<div class="stats">
+ <div class="stat">
+  <p>আজকের বিজ্ঞাপন</p>
+  <h3><span id="adsCount">0</span> / 50</h3>
+ </div>
+ <div class="stat">
+  <p>প্রতি বিজ্ঞাপনের পুরস্কার</p>
+  <h3>৳ <span id="rewardShow">0.30</span></h3>
+ </div>
+</div>
+
+<h2>আপনার সার্ভিসসমূহ</h2>
+
+<div class="menu">
+ <div class="item" onclick="showPage('ads')">
+  <div class="emoji">▶️</div><h3>বিজ্ঞাপন দেখুন</h3>
+  <p>Watch Ads</p>
+ </div>
+ <div class="item" onclick="showPage('tasks')">
+  <div class="emoji">📋</div><h3>টাস্ক</h3>
+  <p>Complete Tasks</p>
+ </div>
+ <div class="item" onclick="showPage('wallet')">
+  <div class="emoji">👛</div><h3>Wallet</h3>
+  <p>আপনার ব্যালেন্স</p>
+ </div>
+ <div class="item" onclick="showPage('withdraw')">
+  <div class="emoji">💸</div><h3>Withdraw</h3>
+  <p>টাকা উত্তোলন</p>
+ </div>
+ <div class="item" onclick="showPage('history')">
+  <div class="emoji">📜</div><h3>Withdraw History</h3>
+  <p>উত্তোলনের ইতিহাস</p>
+ </div>
+ <div class="item" onclick="showPage('method')">
+  <div class="emoji">🏦</div><h3>Withdraw Method</h3>
+  <p>বিকাশ ও নগদ</p>
+ </div>
+ <div class="item" onclick="showPage('bonus')">
+  <div class="emoji">🎁</div><h3>Daily Bonus</h3>
+  <p>দৈনিক বোনাস</p>
+ </div>
+</div>
+
+<div class="page" id="ads">
+ <h2>▶️ বিজ্ঞাপন দেখুন</h2>
+ <p>দৈনিক সীমা: ৫০টি</p>
+ <p>প্রতি বিজ্ঞাপনের পুরস্কার: ৳<span id="adReward">0.30</span></p>
+ <p>আজকের বিজ্ঞাপন: <span id="adCountPage">0</span> / 50</p>
+ <button class="gold" onclick="openAd()">বিজ্ঞাপন খুলুন</button>
+ <p class="notice" id="adNotice">বিজ্ঞাপন সম্পন্ন হওয়ার যাচাই এখনো যুক্ত হয়নি।</p>
+</div>
+
+<div class="page" id="tasks">
+ <h2>📋 Tasks</h2>
+ <p>এখানে পরবর্তীতে টাস্ক যুক্ত করা হবে।</p>
+</div>
+
+<div class="page" id="wallet">
+ <h2>👛 My Wallet</h2>
+ <p>বর্তমান ব্যালেন্স: ৳<span id="walletBalance">0.00</span></p>
+ <p>সর্বনিম্ন উত্তোলন: ৳<span id="minWallet">200</span></p>
+</div>
+
+<div class="page" id="withdraw">
+ <h2>💸 Withdraw</h2>
+ <p>সর্বনিম্ন উত্তোলন: ৳<span id="minWithdrawShow">200</span></p>
+ <input id="withdrawAmount" type="number" placeholder="টাকার পরিমাণ">
+ <select id="withdrawMethod">
+  <option value="">পেমেন্ট মাধ্যম নির্বাচন করুন</option>
+  <option value="বিকাশ">বিকাশ</option>
+  <option value="নগদ">নগদ</option>
+ </select>
+ <input id="paymentNumber" type="tel" placeholder="পেমেন্ট নম্বর">
+ <button class="gold" onclick="submitWithdraw()">Withdraw Request</button>
+ <p class="notice" id="withdrawNotice">আবেদন পাঠানোর জন্য Backend প্রয়োজন।</p>
+</div>
+
+<div class="page" id="history">
+ <h2>📜 Withdraw History</h2>
+ <div class="history">এখনো কোনো উত্তোলনের তথ্য নেই।</div>
+</div>
+
+<div class="page" id="method">
+ <h2>🏦 Withdraw Method</h2>
+ <div class="history">বিকাশ (bKash)</div>
+ <div class="history">নগদ (Nagad)</div>
+</div>
+
+<div class="page" id="bonus">
+ <h2>🎁 Daily Bonus</h2>
+ <p>আজকের নির্ধারিত বোনাস: ৳<span id="bonusShow">0</span></p>
+ <p class="notice">বোনাস বিতরণ Backend সংযুক্ত হলে চালু হবে।</p>
+</div>
+
+<!-- Admin button: click five times -->
+<div class="admin-entry">
+ <button onclick="adminClick()">ADMIN</button>
+</div>
+
+<!-- Password Modal -->
+<div class="modal" id="loginModal">
+ <div class="modalbox">
+  <h2>Admin Login</h2>
+  <input type="password" id="adminPassword" placeholder="Admin Password">
+  <button class="gold" onclick="loginAdmin()">LOGIN</button>
+  <button class="close" onclick="closeLogin()">CANCEL</button>
+  <p id="loginMessage" class="notice"></p>
+ </div>
+</div>
+
+<!-- Admin Panel -->
+<div class="modal" id="adminModal">
+ <div class="modalbox">
+  <h2>⚙️ Admin Panel</h2>
+
+  <p>Monetag Ad Link</p>
+  <input id="adLink" type="url" placeholder="https://your-monetag-link">
+
+  <p>প্রতি বিজ্ঞাপনের পুরস্কার (টাকা)</p>
+  <input id="adminReward" type="number" step="0.01" min="0" placeholder="0.30">
+
+  <p>Daily Bonus (টাকা)</p>
+  <input id="adminBonus" type="number" step="0.01" min="0" placeholder="0">
+
+  <p>সর্বনিম্ন Withdraw (টাকা)</p>
+  <input id="adminMinimum" type="number" min="1" placeholder="200">
+
+  <button class="gold" onclick="saveAdminSettings()">SAVE SETTINGS</button>
+  <button class="close" onclick="closeAdmin()">CLOSE</button>
+  <p class="notice" id="adminMessage"></p>
+ </div>
+</div>
+
+<nav class="bottom">
+ <button class="active" onclick="goHome(this)"><span>⌂</span>Home</button>
+ <button onclick="showPage('ads',this)"><span>▶</span>Ads</button>
+ <button onclick="showPage('wallet',this)"><span>👛</span>Wallet</button>
+ <button onclick="showPage('withdraw',this)"><span>৳</span>Withdraw</button>
+</nav>
+
+<script>
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+ tg.ready();
+ tg.expand();
+
+ const user = tg.initDataUnsafe?.user;
+ if (user) {
+  document.getElementById("welcomeText").innerText =
+   "স্বাগতম, " + (user.first_name || "ব্যবহারকারী");
+  document.getElementById("profileLetter").innerText =
+   (user.first_name || "V").charAt(0);
+ }
+}
+
+const defaults = {
+ adLink: "",
+ reward: 0.30,
+ bonus: 0,
+ minimum: 200
+};
+
+function getSettings() {
+ try {
+  return {...defaults, ...JSON.parse(localStorage.getItem("veloraSettings") || "{}")};
+ } catch(e) {
+  return {...defaults};
+ }
+}
+
+function updateDisplay() {
+ const s = getSettings();
+ document.getElementById("rewardShow").innerText = Number(s.reward).toFixed(2);
+ document.getElementById("adReward").innerText = Number(s.reward).toFixed(2);
+ document.getElementById("bonusShow").innerText = Number(s.bonus).toFixed(2);
+ document.getElementById("minWallet").innerText = s.minimum;
+ document.getElementById("minWithdrawShow").innerText = s.minimum;
+}
+
+function hidePages() {
+ document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+}
+
+function showPage(id, btn) {
+ hidePages();
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll(".bottom button").forEach(b => b.classList.remove("active"));
+ if(btn) btn.classList.add("active");
+
+ document.getElementById("walletBalance").innerText =
+ document.getElementById("balance").innerText;
+
+ window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+}
+
+function goHome(btn) {
+ hidePages();
+ document.querySelectorAll(".bottom button").forEach(b => b.classList.remove("active"));
+ if(btn) btn.classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* Admin: five clicks */
+let adminClicks = 0;
+let adminTimer;
+
+function adminClick() {
+ adminClicks++;
+
+ clearTimeout(adminTimer);
+ adminTimer = setTimeout(() => adminClicks = 0, 2500);
+
+ if(adminClicks >= 5) {
+  adminClicks = 0;
+  document.getElementById("loginModal").style.display = "flex";
+ }
+}
+
+function closeLogin() {
+ document.getElementById("loginModal").style.display = "none";
+ document.getElementById("adminPassword").value = "";
+ document.getElementById("loginMessage").innerText = "";
+}
+
+function loginAdmin() {
+ const password = document.getElementById("adminPassword").value;
+
+ if(password === "admin 1234") {
+  closeLogin();
+  const s = getSettings();
+
+  document.getElementById("adLink").value = s.adLink;
+  document.getElementById("adminReward").value = s.reward;
+  document.getElementById("adminBonus").value = s.bonus;
+  document.getElementById("adminMinimum").value = s.minimum;
+
+  document.getElementById("adminModal").style.display = "flex";
+ } else {
+  document.getElementById("loginMessage").innerText = "ভুল পাসওয়ার্ড!";
+ }
+}
+
+function closeAdmin() {
+ document.getElementById("adminModal").style.display = "none";
+}
+
+function saveAdminSettings() {
+ const link = document.getElementById("adLink").value.trim();
+ const reward = Number(document.getElementById("adminReward").value);
+ const bonus = Number(document.getElementById("adminBonus").value);
+ const minimum = Number(document.getElementById("adminMinimum").value);
+
+ if(!Number.isFinite(reward) || reward < 0 ||
+    !Number.isFinite(bonus) || bonus < 0 ||
+    !Number.isFinite(minimum) || minimum < 1) {
+  document.getElementById("adminMessage").innerText =
+   "সঠিক পরিমাণ লিখুন।";
+  return;
+ }
+
+ if(link && !/^https:\/\//i.test(link)) {
+  document.getElementById("adminMessage").innerText =
+   "সঠিক HTTPS বিজ্ঞাপন লিংক দিন।";
+  return;
+ }
+
+ const settings = {
+  adLink: link,
+  reward: reward,
+  bonus: bonus,
+  minimum: minimum
+ };
+
+ localStorage.setItem("veloraSettings", JSON.stringify(settings));
+ updateDisplay();
+
+ document.getElementById("adminMessage").innerText =
+  "এই ডিভাইসে সেটিংস সংরক্ষিত হয়েছে।";
+}
+
+function openAd() {
+ const s = getSettings();
+
+ if(!s.adLink) {
+  document.getElementById("adNotice").innerText =
+   "অ্যাডমিন প্যানেল থেকে Monetag লিংক যুক্ত করুন।";
+  return;
+ }
+
+ window.open(s.adLink, "_blank", "noopener");
+
+ document.getElementById("adNotice").innerText =
+  "লিংক খোলা হয়েছে। শুধু ক্লিক করার জন্য কোনো পুরস্কার যোগ হবে না।";
+}
+
+function submitWithdraw() {
+ const amount = Number(document.getElementById("withdrawAmount").value);
+ const method = document.getElementById("withdrawMethod").value;
+ const number = document.getElementById("paymentNumber").value.trim();
+ const s = getSettings();
+
+ const notice = document.getElementById("withdrawNotice");
+
+ if(!Number.isFinite(amount) || amount < s.minimum) {
+  notice.innerText = "সর্বনিম্ন উত্তোলন ৳" + s.minimum;
+  return;
+ }
+
+ if(!method || !number) {
+  notice.innerText = "পেমেন্ট মাধ্যম ও নম্বর পূরণ করুন।";
+  return;
+ }
+
+ notice.innerText =
+  "Backend সংযুক্ত হয়নি। আবেদন এখনো পাঠানো হয়নি।";
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
