@@ -1,11 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VELORA EARN</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://libtl.com/sdk.js" data-zone="12475439" data-sdk="show_12475439"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
@@ -32,6 +33,7 @@ h2{font-size:18px;color:#eac66e;margin:22px 0 14px}
 input,select{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #574526;background:#090909;color:white}
 button{cursor:pointer}
 .gold{width:100%;padding:14px;border:0;border-radius:11px;background:linear-gradient(135deg,#f5d987,#b8862b);color:#111;font-weight:bold;margin-top:10px}
+.gold:disabled{opacity:.6;cursor:not-allowed}
 .darkbtn{width:100%;padding:13px;border:1px solid #b9903e;border-radius:10px;background:#171717;color:#eac66e;margin-top:10px}
 .notice{color:#eac66e!important;font-size:12px!important}
 .history{background:#222;padding:12px;border-radius:10px;margin-top:9px;color:#bbb;font-size:13px}
@@ -78,32 +80,25 @@ button{cursor:pointer}
 
 <div class="menu">
  <div class="item" onclick="showPage('ads')">
-  <div class="emoji">▶️</div><h3>বিজ্ঞাপন দেখুন</h3>
-  <p>Watch Ads</p>
+  <div class="emoji">▶️</div><h3>বিজ্ঞাপন দেখুন</h3><p>Watch Ads</p>
  </div>
  <div class="item" onclick="showPage('tasks')">
-  <div class="emoji">📋</div><h3>টাস্ক</h3>
-  <p>Complete Tasks</p>
+  <div class="emoji">📋</div><h3>টাস্ক</h3><p>Complete Tasks</p>
  </div>
  <div class="item" onclick="showPage('wallet')">
-  <div class="emoji">👛</div><h3>Wallet</h3>
-  <p>আপনার ব্যালেন্স</p>
+  <div class="emoji">👛</div><h3>Wallet</h3><p>আপনার ব্যালেন্স</p>
  </div>
  <div class="item" onclick="showPage('withdraw')">
-  <div class="emoji">💸</div><h3>Withdraw</h3>
-  <p>টাকা উত্তোলন</p>
+  <div class="emoji">💸</div><h3>Withdraw</h3><p>টাকা উত্তোলন</p>
  </div>
  <div class="item" onclick="showPage('history')">
-  <div class="emoji">📜</div><h3>Withdraw History</h3>
-  <p>উত্তোলনের ইতিহাস</p>
+  <div class="emoji">📜</div><h3>Withdraw History</h3><p>উত্তোলনের ইতিহাস</p>
  </div>
  <div class="item" onclick="showPage('method')">
-  <div class="emoji">🏦</div><h3>Withdraw Method</h3>
-  <p>বিকাশ ও নগদ</p>
+  <div class="emoji">🏦</div><h3>Withdraw Method</h3><p>বিকাশ ও নগদ</p>
  </div>
  <div class="item" onclick="showPage('bonus')">
-  <div class="emoji">🎁</div><h3>Daily Bonus</h3>
-  <p>দৈনিক বোনাস</p>
+  <div class="emoji">🎁</div><h3>Daily Bonus</h3><p>দৈনিক বোনাস</p>
  </div>
 </div>
 
@@ -112,8 +107,8 @@ button{cursor:pointer}
  <p>দৈনিক সীমা: ৫০টি</p>
  <p>প্রতি বিজ্ঞাপনের পুরস্কার: ৳<span id="adReward">0.30</span></p>
  <p>আজকের বিজ্ঞাপন: <span id="adCountPage">0</span> / 50</p>
- <button class="gold" onclick="openAd()">বিজ্ঞাপন খুলুন</button>
- <p class="notice" id="adNotice">বিজ্ঞাপন সম্পন্ন হওয়ার যাচাই এখনো যুক্ত হয়নি।</p>
+ <button class="gold" id="adButton" onclick="openAd()">বিজ্ঞাপন খুলুন</button>
+ <p class="notice" id="adNotice">বিজ্ঞাপন চালু করতে বাটনে ক্লিক করুন।</p>
 </div>
 
 <div class="page" id="tasks">
@@ -130,7 +125,7 @@ button{cursor:pointer}
 <div class="page" id="withdraw">
  <h2>💸 Withdraw</h2>
  <p>সর্বনিম্ন উত্তোলন: ৳<span id="minWithdrawShow">200</span></p>
- <input id="withdrawAmount" type="number" placeholder="টাকার পরিমাণ">
+ <input id="withdrawAmount" type="number" min="0" step="0.01" placeholder="টাকার পরিমাণ">
  <select id="withdrawMethod">
   <option value="">পেমেন্ট মাধ্যম নির্বাচন করুন</option>
   <option value="বিকাশ">বিকাশ</option>
@@ -138,7 +133,7 @@ button{cursor:pointer}
  </select>
  <input id="paymentNumber" type="tel" placeholder="পেমেন্ট নম্বর">
  <button class="gold" onclick="submitWithdraw()">Withdraw Request</button>
- <p class="notice" id="withdrawNotice">আবেদন পাঠানোর জন্য Backend প্রয়োজন।</p>
+ <p class="notice" id="withdrawNotice">Backend সংযুক্ত হয়নি।</p>
 </div>
 
 <div class="page" id="history">
@@ -158,12 +153,10 @@ button{cursor:pointer}
  <p class="notice">বোনাস বিতরণ Backend সংযুক্ত হলে চালু হবে।</p>
 </div>
 
-<!-- Admin button: click five times -->
 <div class="admin-entry">
  <button onclick="adminClick()">ADMIN</button>
 </div>
 
-<!-- Password Modal -->
 <div class="modal" id="loginModal">
  <div class="modalbox">
   <h2>Admin Login</h2>
@@ -174,23 +167,15 @@ button{cursor:pointer}
  </div>
 </div>
 
-<!-- Admin Panel -->
 <div class="modal" id="adminModal">
  <div class="modalbox">
   <h2>⚙️ Admin Panel</h2>
-
-  <p>Monetag Ad Link</p>
-  <input id="adLink" type="url" placeholder="https://your-monetag-link">
-
   <p>প্রতি বিজ্ঞাপনের পুরস্কার (টাকা)</p>
   <input id="adminReward" type="number" step="0.01" min="0" placeholder="0.30">
-
   <p>Daily Bonus (টাকা)</p>
   <input id="adminBonus" type="number" step="0.01" min="0" placeholder="0">
-
   <p>সর্বনিম্ন Withdraw (টাকা)</p>
   <input id="adminMinimum" type="number" min="1" placeholder="200">
-
   <button class="gold" onclick="saveAdminSettings()">SAVE SETTINGS</button>
   <button class="close" onclick="closeAdmin()">CLOSE</button>
   <p class="notice" id="adminMessage"></p>
@@ -205,31 +190,89 @@ button{cursor:pointer}
 </nav>
 
 <script>
-const tg = window.Telegram?.WebApp;
+"use strict";
+
+const tg = window.Telegram && window.Telegram.WebApp;
 
 if (tg) {
  tg.ready();
  tg.expand();
 
- const user = tg.initDataUnsafe?.user;
+ const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+
  if (user) {
   document.getElementById("welcomeText").innerText =
    "স্বাগতম, " + (user.first_name || "ব্যবহারকারী");
+
   document.getElementById("profileLetter").innerText =
-   (user.first_name || "V").charAt(0);
+   (user.first_name || "V").charAt(0).toUpperCase();
  }
 }
 
 const defaults = {
- adLink: "",
  reward: 0.30,
  bonus: 0,
  minimum: 200
 };
 
+const DAILY_LIMIT = 50;
+
+function getBangladeshDateKey() {
+ const now = new Date();
+ const bd = new Date(now.getTime() + 21600000);
+
+ return bd.getUTCFullYear() + "-" +
+  String(bd.getUTCMonth()+1).padStart(2,"0") + "-" +
+  String(bd.getUTCDate()).padStart(2,"0");
+}
+
+function getTodayCount() {
+ const today = getBangladeshDateKey();
+ const savedDate = localStorage.getItem("veloraAdsDate");
+
+ if (savedDate !== today) {
+  localStorage.setItem("veloraAdsDate", today);
+  localStorage.setItem("veloraAdsCount", "0");
+  return 0;
+ }
+
+ const count = Number(localStorage.getItem("veloraAdsCount") || 0);
+
+ return Number.isFinite(count)
+  ? Math.max(0,Math.min(DAILY_LIMIT,count))
+  : 0;
+}
+
+function setTodayCount(count) {
+ const safeCount = Math.max(0,Math.min(DAILY_LIMIT,Math.floor(count)));
+
+ localStorage.setItem("veloraAdsDate",getBangladeshDateKey());
+ localStorage.setItem("veloraAdsCount",String(safeCount));
+
+ updateCountDisplay();
+}
+
+function updateCountDisplay() {
+ const count = getTodayCount();
+
+ document.getElementById("adsCount").innerText = count;
+ document.getElementById("adCountPage").innerText = count;
+
+ const button = document.getElementById("adButton");
+
+ if (count >= DAILY_LIMIT) {
+  button.disabled = true;
+  button.innerText = "আজকের সীমা শেষ";
+ } else if (!adRequestRunning) {
+  button.disabled = false;
+  button.innerText = "বিজ্ঞাপন খুলুন";
+ }
+}
+
 function getSettings() {
  try {
-  return {...defaults, ...JSON.parse(localStorage.getItem("veloraSettings") || "{}")};
+  const saved = JSON.parse(localStorage.getItem("veloraSettings") || "{}");
+  return {...defaults,...saved};
  } catch(e) {
   return {...defaults};
  }
@@ -237,38 +280,46 @@ function getSettings() {
 
 function updateDisplay() {
  const s = getSettings();
+
  document.getElementById("rewardShow").innerText = Number(s.reward).toFixed(2);
  document.getElementById("adReward").innerText = Number(s.reward).toFixed(2);
  document.getElementById("bonusShow").innerText = Number(s.bonus).toFixed(2);
  document.getElementById("minWallet").innerText = s.minimum;
  document.getElementById("minWithdrawShow").innerText = s.minimum;
+
+ document.getElementById("walletBalance").innerText =
+  document.getElementById("balance").innerText;
 }
 
 function hidePages() {
  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
 }
 
-function showPage(id, btn) {
+function showPage(id,btn) {
  hidePages();
+
  document.getElementById(id).classList.add("active");
 
  document.querySelectorAll(".bottom button").forEach(b => b.classList.remove("active"));
+
  if(btn) btn.classList.add("active");
 
- document.getElementById("walletBalance").innerText =
- document.getElementById("balance").innerText;
+ updateDisplay();
 
  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
 }
 
 function goHome(btn) {
  hidePages();
+
  document.querySelectorAll(".bottom button").forEach(b => b.classList.remove("active"));
+
  if(btn) btn.classList.add("active");
+
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* Admin: five clicks */
+/* Admin */
 let adminClicks = 0;
 let adminTimer;
 
@@ -276,7 +327,10 @@ function adminClick() {
  adminClicks++;
 
  clearTimeout(adminTimer);
- adminTimer = setTimeout(() => adminClicks = 0, 2500);
+
+ adminTimer = setTimeout(() => {
+  adminClicks = 0;
+ },2500);
 
  if(adminClicks >= 5) {
   adminClicks = 0;
@@ -295,9 +349,9 @@ function loginAdmin() {
 
  if(password === "admin 1234") {
   closeLogin();
+
   const s = getSettings();
 
-  document.getElementById("adLink").value = s.adLink;
   document.getElementById("adminReward").value = s.reward;
   document.getElementById("adminBonus").value = s.bonus;
   document.getElementById("adminMinimum").value = s.minimum;
@@ -313,7 +367,6 @@ function closeAdmin() {
 }
 
 function saveAdminSettings() {
- const link = document.getElementById("adLink").value.trim();
  const reward = Number(document.getElementById("adminReward").value);
  const bonus = Number(document.getElementById("adminBonus").value);
  const minimum = Number(document.getElementById("adminMinimum").value);
@@ -321,44 +374,74 @@ function saveAdminSettings() {
  if(!Number.isFinite(reward) || reward < 0 ||
     !Number.isFinite(bonus) || bonus < 0 ||
     !Number.isFinite(minimum) || minimum < 1) {
-  document.getElementById("adminMessage").innerText =
-   "সঠিক পরিমাণ লিখুন।";
+
+  document.getElementById("adminMessage").innerText = "সঠিক পরিমাণ লিখুন।";
   return;
  }
 
- if(link && !/^https:\/\//i.test(link)) {
-  document.getElementById("adminMessage").innerText =
-   "সঠিক HTTPS বিজ্ঞাপন লিংক দিন।";
-  return;
- }
+ localStorage.setItem("veloraSettings",JSON.stringify({
+  reward:reward,
+  bonus:bonus,
+  minimum:minimum
+ }));
 
- const settings = {
-  adLink: link,
-  reward: reward,
-  bonus: bonus,
-  minimum: minimum
- };
-
- localStorage.setItem("veloraSettings", JSON.stringify(settings));
  updateDisplay();
 
  document.getElementById("adminMessage").innerText =
   "এই ডিভাইসে সেটিংস সংরক্ষিত হয়েছে।";
 }
 
-function openAd() {
- const s = getSettings();
+/* Monetag SDK */
+let adRequestRunning = false;
 
- if(!s.adLink) {
-  document.getElementById("adNotice").innerText =
-   "অ্যাডমিন প্যানেল থেকে Monetag লিংক যুক্ত করুন।";
+async function openAd() {
+ const notice = document.getElementById("adNotice");
+ const button = document.getElementById("adButton");
+
+ const currentCount = getTodayCount();
+
+ if(currentCount >= DAILY_LIMIT) {
+  updateCountDisplay();
+  notice.innerText = "আজকের ৫০টি বিজ্ঞাপনের সীমা শেষ হয়েছে।";
   return;
  }
 
- window.open(s.adLink, "_blank", "noopener");
+ if(adRequestRunning) return;
 
- document.getElementById("adNotice").innerText =
-  "লিংক খোলা হয়েছে। শুধু ক্লিক করার জন্য কোনো পুরস্কার যোগ হবে না।";
+ if(typeof window.show_12475439 !== "function") {
+  notice.innerText = "Monetag SDK লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+  return;
+ }
+
+ adRequestRunning = true;
+ button.disabled = true;
+ button.innerText = "বিজ্ঞাপন লোড হচ্ছে...";
+ notice.innerText = "অনুগ্রহ করে অপেক্ষা করুন।";
+
+ try {
+  const result = await window.show_12475439();
+
+  if(result && result.reward_event_type === "valued") {
+
+   const newCount = getTodayCount() + 1;
+
+   setTodayCount(newCount);
+
+   notice.innerText =
+    "বিজ্ঞাপনটি পুরস্কারযোগ্য হিসেবে যাচাই হয়েছে। আজকের গণনা: " +
+    newCount + " / 50।";
+  } else {
+   notice.innerText =
+    "এই বিজ্ঞাপনটি পুরস্কারযোগ্য হিসেবে নিশ্চিত হয়নি। কাউন্ট বাড়ানো হয়নি।";
+  }
+
+ } catch(error) {
+  notice.innerText =
+   "এই মুহূর্তে বিজ্ঞাপন দেখানো যাচ্ছে না। পরে আবার চেষ্টা করুন।";
+ } finally {
+  adRequestRunning = false;
+  updateCountDisplay();
+ }
 }
 
 function submitWithdraw() {
@@ -380,10 +463,11 @@ function submitWithdraw() {
  }
 
  notice.innerText =
-  "Backend সংযুক্ত হয়নি। আবেদন এখনো পাঠানো হয়নি।";
+  "Backend সংযুক্ত হয়নি। আবেদন পাঠানো হয়নি।";
 }
 
 updateDisplay();
+updateCountDisplay();
 </script>
 
 </body>
